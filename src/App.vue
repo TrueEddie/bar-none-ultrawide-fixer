@@ -502,7 +502,7 @@
             <SplitButton label="Search" severity="secondary" :model="recentMenuItems" @click="pickFile">
               <template #item="{ item, props }">
                 <a v-bind="props.action" class="flex items-center gap-2 px-2 py-2">
-                  <img v-if="item.path && recentIcons[item.path]" :src="recentIcons[item.path]" alt="" class="w-5 h-5 shrink-0 rounded" />
+                  <img v-if="item.path && recentIcons[item.path]" :src="recentIcons[item.path]" alt="" class="w-7 h-7 shrink-0 rounded" />
                   <div class="flex flex-col min-w-0 leading-tight">
                     <span class="truncate text-sm">{{ item.game ?? item.label }}</span>
                     <span v-if="item.game" class="truncate text-xs opacity-60">{{ item.label }}</span>
