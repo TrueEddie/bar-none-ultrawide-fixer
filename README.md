@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="branding/social-preview.png" alt="Bar None — Ultrawide Cutscene Fixer" width="100%">
+  <img src="branding/social-preview.png" alt="Bar None — Ultrawide Fixer" width="100%">
 </p>
 
 ## Download
@@ -23,13 +23,13 @@ If you find Bar None useful, you can support development:
 
 ---
 
-# Bar None — Ultrawide Cutscene Fixer
+# Bar None — Ultrawide Fixer
 
 A tiny Windows desktop app that fixes the **black bars on all four sides** that many
-games show during cutscenes on ultrawide / super-ultrawide monitors.
+games show on ultrawide / super-ultrawide monitors.
 
-Lots of games hardcode a **16:9** aspect ratio for their pre-rendered or in-engine
-cutscenes. On a 21:9 or 32:9 display that 16:9 frame gets letterboxed _and_ pillarboxed,
+Lots of games hardcode a **16:9** aspect ratio, sometimes only for cutscenes and sometimes
+for the whole game. On a 21:9 or 32:9 display that 16:9 frame gets letterboxed _and_ pillarboxed,
 leaving a small window of video surrounded by black. The community fix is to open the
 game's `.exe` in a hex editor and replace the 4 bytes that encode `16:9` with the 4 bytes
 for your monitor's aspect ratio. **Bar None automates exactly that** — pick the exe, pick
@@ -90,7 +90,7 @@ safe.
    you there instead of patching. Review and confirm.
 6. You'll see **"Replaced N occurrence(s)"** and the path of the backup that was created.
 
-Then launch the game and enjoy full-screen cutscenes.
+Then launch the game and enjoy the full screen.
 
 The hamburger menu (top-left) holds a **light/dark theme** toggle, **Reset saved data**
 (clears recents and restores defaults — see below), and **About**.

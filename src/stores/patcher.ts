@@ -7,7 +7,7 @@ const MAX_RECENTS = 5;
 
 // Match-count thresholds for the patch dialog's severity tag. Internal constants,
 // not user settings — no UI exposes them and they aren't persisted.
-const MATCH_WARN_THRESHOLD = 5;
+const MATCH_WARN_THRESHOLD = 7;
 const MATCH_HIGH_THRESHOLD = 17;
 
 /** Shape returned by the Rust `patch_exe` command. */
@@ -94,7 +94,7 @@ export const usePatcherStore = defineStore("patcher", {
 
     // null when valid, otherwise a human-readable reason the form can't be submitted.
     validationError(): string | null {
-      if (!this.filePath) return "Choose a game .exe first.";
+      if (!this.filePath) return "Choose a game .exe or .dll first.";
       const s = this.searchBytes;
       const r = this.replaceBytes;
       if (!s) return "Search bytes are not valid hex.";

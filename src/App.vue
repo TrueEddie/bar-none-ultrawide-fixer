@@ -25,6 +25,7 @@
   import { toggleTheme, isDark } from "./utils/theme";
   import { loadSettings } from "./utils/settings";
   import { detectMonitorResolution } from "./utils/monitor";
+  import { identifyGame } from "./utils/game";
   import { checkLatestRelease, isNewer } from "./utils/update";
 
   const store = usePatcherStore();
@@ -76,9 +77,10 @@
     }
   }
 
-  // Exe icons as data URLs, keyed by path (covers the selected file and recents).
+  // File icons as data URLs, keyed by path (covers the selected file and recents).
   const recentIcons = ref<Record<string, string>>({});
   const exeName = computed(() => (filePath.value ? filePath.value.split(/[\\/]/).pop() : ""));
+  const gameName = computed(() => (filePath.value ? identifyGame(filePath.value).name : ""));
   const iconUrl = computed(() => (filePath.value ? (recentIcons.value[filePath.value] ?? null) : null));
   function bytesToDataUrl(bytes: number[]): string {
     let binary = "";
@@ -89,7 +91,10 @@
   async function loadIcon(path: string) {
     if (recentIcons.value[path]) return;
     try {
-      const bytes = await invoke<number[]>("get_exe_icon", { path });
+      // Prefer the game's own icon for files that live inside a Unity game.
+      const { unityExe } = identifyGame(path);
+      const found = unityExe ? await invoke<string[]>("filter_existing", { paths: [unityExe] }) : [];
+      const bytes = await invoke<number[]>("get_exe_icon", { path: found[0] ?? path });
       recentIcons.value[path] = bytesToDataUrl(bytes);
     } catch {
       // no icon available — ignore
@@ -232,7 +237,7 @@
       multiple: false,
       directory: false,
       defaultPath: filePath.value || undefined,
-      filters: [{ name: "Executable", extensions: ["exe"] }],
+      filters: [{ name: "Executable or DLL", extensions: ["exe", "dll"] }],
     });
     if (typeof selected === "string") {
       await selectFile(selected);
@@ -246,6 +251,7 @@
     }
     return store.recentFiles.map((r) => ({
       label: r.path.split(/[\\/]/).pop(),
+      game: identifyGame(r.path).name,
       path: r.path,
       command: () => selectFile(r.path),
     }));
@@ -339,7 +345,7 @@
     lastResult.value = null;
     try {
       await invoke("restore_backup", { path: filePath.value, backupPath: backup });
-      lastResult.value = { ok: true, message: "Restored the executable from backup." };
+      lastResult.value = { ok: true, message: "Restored the file from backup." };
       await refreshBackups();
     } catch (err) {
       store.setError(err);
@@ -410,7 +416,7 @@
     // Silent update check: set the badge if a newer release exists (no popup).
     void refreshUpdateState();
 
-    // Drag-and-drop: let the user drop a game .exe onto the window.
+    // Drag-and-drop: let the user drop a game .exe or .dll onto the window.
     unlistenDragDrop = await getCurrentWindow().onDragDropEvent((event) => {
       const payload = event.payload;
       if (payload.type === "enter" || payload.type === "over") {
@@ -419,11 +425,11 @@
         dragActive.value = false;
       } else if (payload.type === "drop") {
         dragActive.value = false;
-        const exe = payload.paths.find((p) => p.toLowerCase().endsWith(".exe"));
-        if (exe) {
-          void selectFile(exe);
+        const file = payload.paths.find((p) => /\.(exe|dll)$/i.test(p));
+        if (file) {
+          void selectFile(file);
         } else if (payload.paths.length) {
-          lastResult.value = { ok: false, message: "That's not an .exe — drop a game executable." };
+          lastResult.value = { ok: false, message: "That's not an .exe or .dll — drop a game file." };
         }
       }
     });
@@ -439,7 +445,7 @@
     <!-- Drag-and-drop overlay: shown while a file is dragged over the window -->
     <div v-if="dragActive" class="absolute inset-0 z-50 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-indigo-400 bg-indigo-950/80 pointer-events-none">
       <i class="pi pi-file-import text-3xl text-white" />
-      <span class="text-sm font-medium text-white">Drop a game .exe to load it</span>
+      <span class="text-sm font-medium text-white">Drop a game .exe or .dll to load it</span>
     </div>
     <Card class="w-96 overflow-hidden border border-gray-500 shadow-none! rounded-xl">
       <template #header>
@@ -469,7 +475,7 @@
             <img src="/logo.png" alt="Bar None icon" class="w-16 h-16" />
             <div class="flex flex-col leading-tight">
               <h1 class="text-2xl font-bold text-white">Bar None</h1>
-              <span class="text-sm font-medium text-gray-300">Ultrawide cutscene fixer</span>
+              <span class="text-sm font-medium text-gray-300">Ultrawide fixer</span>
             </div>
           </div>
         </div>
@@ -484,17 +490,23 @@
             >
               <template v-if="filePath">
                 <img v-if="iconUrl" :src="iconUrl" alt="" class="w-7 h-7 shrink-0 rounded" />
-                <span class="truncate text-sm">{{ exeName }}</span>
+                <div class="flex flex-col min-w-0 leading-tight">
+                  <span class="truncate text-sm font-medium">{{ gameName }}</span>
+                  <span class="truncate text-xs opacity-60">{{ exeName }}</span>
+                </div>
               </template>
               <template v-else>
-                <span class="text-sm opacity-60">Drop an .exe here, or Search</span>
+                <span class="text-sm opacity-60">Drop .exe or .dll</span>
               </template>
             </div>
             <SplitButton label="Search" severity="secondary" :model="recentMenuItems" @click="pickFile">
               <template #item="{ item, props }">
                 <a v-bind="props.action" class="flex items-center gap-2 px-2 py-2">
                   <img v-if="item.path && recentIcons[item.path]" :src="recentIcons[item.path]" alt="" class="w-5 h-5 shrink-0 rounded" />
-                  <span class="truncate text-sm">{{ item.label }}</span>
+                  <div class="flex flex-col min-w-0 leading-tight">
+                    <span class="truncate text-sm">{{ item.game ?? item.label }}</span>
+                    <span v-if="item.game" class="truncate text-xs opacity-60">{{ item.label }}</span>
+                  </div>
                 </a>
               </template>
             </SplitButton>
@@ -533,7 +545,7 @@
           <!-- 3. Patch / Restore -->
           <div class="flex gap-2">
             <Button v-if="store.hasBackups" label="Restore" icon="pi pi-history" severity="secondary" outlined :disabled="busy" @click="requestRestore" />
-            <Button class="flex-1 bg-indigo-500 text-white!" :label="busy ? 'Patching…' : 'Patch Executable'" :disabled="!store.canPatch" :loading="busy" @click="requestPatch" />
+            <Button class="flex-1 bg-indigo-500 text-white!" :label="busy ? 'Patching…' : 'Patch File'" :disabled="!store.canPatch" :loading="busy" @click="requestPatch" />
           </div>
 
           <!-- 4. Result / errors -->
@@ -555,7 +567,10 @@
         <div class="flex flex-col gap-5 text-sm w-full">
           <div class="flex items-center gap-2">
             <img v-if="iconUrl" :src="iconUrl" alt="" class="w-5 h-5 shrink-0 rounded" />
-            <span v-tooltip.top="{ value: filePath, class: 'max-w-xs break-all font-mono text-xs' }" class="truncate font-medium">{{ exeName }}</span>
+            <div v-tooltip.top="{ value: filePath, class: 'max-w-xs break-all font-mono text-xs' }" class="flex flex-col min-w-0 leading-tight">
+              <span class="truncate font-medium">{{ gameName }}</span>
+              <span class="truncate text-xs text-surface-500">{{ exeName }}</span>
+            </div>
           </div>
           <div class="flex items-center gap-2 font-mono text-xs text-surface-500">
             <Tag severity="secondary" class="flex gap-1">
@@ -577,7 +592,7 @@
     <ConfirmDialog group="restore" :closable="false" :style="{ width: '22rem' }">
       <template #message>
         <div class="flex flex-col gap-2 text-sm w-full">
-          <p>This deletes the current executable and restores it from the backup:</p>
+          <p>This deletes the current file and restores it from the backup:</p>
           <div class="font-mono break-all">{{ backupName }}</div>
         </div>
       </template>
@@ -588,10 +603,10 @@
         <img src="/logo.png" alt="Bar None icon" class="w-16 h-16" />
         <div class="flex flex-col gap-1">
           <span class="text-base font-bold">Bar None</span>
-          <span class="dark:text-gray-300 text-gray-500">Ultrawide cutscene fixer</span>
+          <span class="dark:text-gray-300 text-gray-500">Ultrawide fixer</span>
           <span v-if="appVersion" class="dark:text-gray-300 text-gray-500">v{{ appVersion }}</span>
         </div>
-        <p class="text-xs max-w-xs dark:text-gray-300 text-gray-500">Patches game executables to replace the hardcoded aspect ratio with your monitor's ratio, removing cutscene black bars.</p>
+        <p class="text-xs max-w-xs dark:text-gray-300 text-gray-500">Patches game files to replace the hardcoded aspect ratio with your monitor's ratio, removing black bars.</p>
       </div>
     </Dialog>
 
