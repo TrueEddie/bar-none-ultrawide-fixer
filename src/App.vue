@@ -208,7 +208,7 @@
   /** Filename of the backup a restore would use. */
   const backupName = computed(() => (store.latestBackup ? store.latestBackup.split(/[\\/]/).pop() : ""));
 
-  /** Refresh the list of backups that exist for the selected exe. */
+  /** Refresh the list of backups that exist for the selected file. */
   async function refreshBackups() {
     if (!filePath.value) {
       store.backups = [];
@@ -244,7 +244,7 @@
     }
   }
 
-  /** Recent-executables menu for the SplitButton dropdown. */
+  /** Recent-files menu for the SplitButton dropdown. */
   const recentMenuItems = computed(() => {
     if (!store.recentFiles.length) {
       return [{ label: "No recent files", disabled: true }];
@@ -257,7 +257,7 @@
     }));
   });
 
-  // Persist on change; also remember the current "from" against the selected exe.
+  // Persist on change; also remember the current "from" against the selected file.
   watch(
     () => [sourceHex.value, calcWidth.value, calcHeight.value],
     () => {
@@ -475,7 +475,7 @@
             <img src="/logo.png" alt="Bar None icon" class="w-16 h-16" />
             <div class="flex flex-col leading-tight">
               <h1 class="text-2xl font-bold text-white">Bar None</h1>
-              <span class="text-sm font-medium text-gray-300">Ultrawide fixer</span>
+              <span class="text-sm font-medium text-gray-300">Ultrawide black bar remover</span>
             </div>
           </div>
         </div>
@@ -603,7 +603,7 @@
         <img src="/logo.png" alt="Bar None icon" class="w-16 h-16" />
         <div class="flex flex-col gap-1">
           <span class="text-base font-bold">Bar None</span>
-          <span class="dark:text-gray-300 text-gray-500">Ultrawide fixer</span>
+          <span class="dark:text-gray-300 text-gray-500">Ultrawide black bar remover</span>
           <span v-if="appVersion" class="dark:text-gray-300 text-gray-500">v{{ appVersion }}</span>
         </div>
         <p class="text-xs max-w-xs dark:text-gray-300 text-gray-500">Patches game files to replace the hardcoded aspect ratio with your monitor's ratio, removing black bars.</p>
