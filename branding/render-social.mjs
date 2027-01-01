@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 const dataUrl = (p) => `data:image/png;base64,${readFileSync(p).toString("base64")}`;
 const logo = dataUrl("public/logo.png");
-const gameIcon = dataUrl("branding/inside-icon.png");
+const gameIcon = dataUrl("branding/007-icon.png");
 
 const text = (x, y, size, fill, value, extra = "") =>
   `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${extra}>${value}</text>`;
@@ -49,8 +49,8 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" f
 
   ${box(736, 259, 277, 52, "#000")}
   <image x="746" y="268" width="34" height="34" href="${gameIcon}"/>
-  ${text(791, 282, 17, "#fff", "Inside", semi)}
-  ${text(791, 302, 14, "#9f9fa9", "Assembly-CSharp-firstpass.dll")}
+  ${text(791, 282, 17, "#fff", "007 First Light", semi)}
+  ${text(791, 302, 14, "#9f9fa9", "007FirstLight.exe")}
   ${box(1023, 259, 141, 52, "#27272a")}
   ${text(1039, 292, 19, "#e4e4e7", "Search", semi)}
   <path d="M1130 281l9 9 9-9" stroke="#e4e4e7" stroke-width="2.5" fill="none"/>
