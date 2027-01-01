@@ -58,7 +58,7 @@ The same _007 First Light_ cutscene on an ultrawide display. Before, it's locked
 ## Example: a whole-game fix (Inside)
 
 Some games are locked to 16:9 throughout, not only in cutscenes. _Inside_ is one, and the
-value is in a DLL rather than the `.exe`.
+value is in a DLL rather than the `.exe` (on the Epic Games version, at least).
 
 **Before** — bars down both sides during gameplay:
 
@@ -73,7 +73,9 @@ value is in a DLL rather than the `.exe`.
 3. Set your monitor's resolution.
 4. Click **Patch File**. The dialog should show **6 matches**.
 
-Patching `INSIDE.exe` does not work. Tested with the Epic Games version at 5120×2160.
+These steps were tested on the Epic Games version at 5120×2160, where patching `INSIDE.exe`
+does not work. The Steam version is untested; community guides for it patch `INSIDE.exe`, so
+try that first there.
 
 ---
 
