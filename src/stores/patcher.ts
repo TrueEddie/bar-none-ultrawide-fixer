@@ -2,12 +2,12 @@ import { defineStore } from "pinia";
 import { SOURCE_16_9, parseHex, bytesToHex, aspectToHex } from "../utils/hex";
 import { loadSettings, saveSettings } from "../utils/settings";
 
-/** Max number of recently-opened executables to remember. */
+/** Max number of recently-opened files to remember. */
 const MAX_RECENTS = 5;
 
 // Match-count thresholds for the patch dialog's severity tag. Internal constants,
 // not user settings — no UI exposes them and they aren't persisted.
-const MATCH_WARN_THRESHOLD = 5;
+const MATCH_WARN_THRESHOLD = 7;
 const MATCH_HIGH_THRESHOLD = 17;
 
 /** Shape returned by the Rust `patch_exe` command. */
@@ -24,7 +24,7 @@ export interface LastResult {
   message: string;
 }
 
-/** A remembered executable plus the "search" bytes last used for it. */
+/** A remembered file plus the "search" bytes last used for it. */
 export interface RecentFile {
   path: string;
   sourceHex: string;
@@ -54,9 +54,9 @@ interface PatcherState {
   calcHeight: number;
   busy: boolean;
   lastResult: LastResult | null;
-  /** Backup file paths that exist for the selected exe, newest first. */
+  /** Backup file paths that exist for the selected file, newest first. */
   backups: string[];
-  /** Recently-opened executables, newest first (persisted). */
+  /** Recently-opened files, newest first (persisted). */
   recentFiles: RecentFile[];
 }
 
@@ -94,7 +94,7 @@ export const usePatcherStore = defineStore("patcher", {
 
     // null when valid, otherwise a human-readable reason the form can't be submitted.
     validationError(): string | null {
-      if (!this.filePath) return "Choose a game .exe first.";
+      if (!this.filePath) return "Choose a game .exe or .dll first.";
       const s = this.searchBytes;
       const r = this.replaceBytes;
       if (!s) return "Search bytes are not valid hex.";
@@ -128,7 +128,7 @@ export const usePatcherStore = defineStore("patcher", {
       this.recentFiles = files.slice(0, MAX_RECENTS);
       this.persist();
     },
-    /** Remember the search bytes used for a recent exe (no reorder). */
+    /** Remember the search bytes used for a recent file (no reorder). */
     setRecentSourceHex(path: string, sourceHex: string) {
       const entry = this.recentFiles.find((r) => r.path === path);
       if (entry && entry.sourceHex !== sourceHex) {
@@ -164,7 +164,7 @@ export const usePatcherStore = defineStore("patcher", {
       this.calcWidth = 5120;
       this.calcHeight = 2160;
       this.recentFiles = [];
-      // Session state, so the UI looks freshly launched (no selected exe/backups).
+      // Session state, so the UI looks freshly launched (no selected file/backups).
       this.filePath = "";
       this.backups = [];
       this.lastResult = null;

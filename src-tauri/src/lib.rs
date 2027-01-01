@@ -12,7 +12,7 @@ struct PatchResult {
 }
 
 /// Map a file-write failure into an actionable message. A running game holds its
-/// exe open for writing, so the OS rejects the write with a sharing/lock violation
+/// files open for writing, so the OS rejects the write with a sharing/lock violation
 /// (Windows) or a permission error — in that case tell the user to close the game.
 fn write_error_message(action: &str, e: &std::io::Error) -> String {
     use std::io::ErrorKind;
@@ -96,7 +96,7 @@ fn patch_exe(path: String, search: Vec<u8>, replace: Vec<u8>) -> Result<PatchRes
         );
     }
 
-    // Probe writability before backing up, so a locked exe (the game is still
+    // Probe writability before backing up, so a locked file (the game is still
     // running) reports a clear "close the game" error instead of leaving an orphan
     // backup. Opening for write does not modify the file.
     if let Err(e) = fs::OpenOptions::new().write(true).open(p) {
@@ -202,10 +202,10 @@ fn restore_backup(path: String, backup_path: String) -> Result<(), String> {
     ) {
         (Some(dir), Some(fname), Some(b_dir), Some(b_name)) => {
             if dir != b_dir {
-                return Err("Backup is not in the same folder as the executable.".into());
+                return Err("Backup is not in the same folder as the file.".into());
             }
             if !is_backup_name(b_name, &format!("{fname}.")) {
-                return Err("That file is not a backup of this executable.".into());
+                return Err("That file is not a backup of this file.".into());
             }
         }
         _ => return Err("Invalid file paths.".into()),
@@ -219,7 +219,7 @@ fn restore_backup(path: String, backup_path: String) -> Result<(), String> {
     Ok(())
 }
 
-/// Extract the icon embedded in an executable, returned as PNG bytes.
+/// Extract the icon for a file, returned as PNG bytes.
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 #[tauri::command]
 fn get_exe_icon(path: String) -> Result<Vec<u8>, String> {
